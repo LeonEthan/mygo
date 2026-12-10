@@ -115,7 +115,12 @@ type window struct {
 	// hidden, which hides its web views too: WebView2 shows their pages
 	// in windows of its own, which hiding the host alone leaves on the
 	// desktop.
-	webViews         []*window
+	webViews []*window
+	// foreign is a web view of content the app gives (EmbedView, typically
+	// an IDXGISwapChain1): it has no page, content is the COM object shown
+	// in webVis, and placement scales it to the element.
+	foreign          bool
+	content          uintptr
 	host             *window
 	comp, comp3, uia uintptr
 	clipVis, webVis  uintptr
@@ -1395,8 +1400,7 @@ func (w *window) Show() {
 		return
 	}
 	if w.surface != nil && w.surface.cloaked && w.surface.drawn && !w.IsVisible() {
-		w.surface.uncloak()
-		defer w.surface.fillUnder()
+		defer w.surface.showDrawn()()
 	}
 	if w.showMaximized {
 		w.showMaximized = false
@@ -1409,8 +1413,7 @@ func (w *window) Show() {
 
 func (w *window) ShowInactive() {
 	if w.surface != nil && w.surface.cloaked && w.surface.drawn && !w.IsVisible() {
-		w.surface.uncloak()
-		defer w.surface.fillUnder()
+		defer w.surface.showDrawn()()
 	}
 	if w.showMaximized {
 		w.showMaximized = false
