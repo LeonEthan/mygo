@@ -20,7 +20,7 @@ func TestSchemeBodyLimits(t *testing.T) {
 	for i := range active {
 		defer active[i].Release()
 	}
-	for i := 0; i < 6; i++ {
+	for i := range 6 {
 		if status := active[i].Reserve(5 * mb); status != 0 {
 			t.Fatal(status)
 		}
